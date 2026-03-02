@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Febrafar | Dashboard Executivo - Fechamento Dezembro 2025</title>
+    
+    <!-- Tailwind CSS para Estilo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Plotly.js para Gráficos Interativos -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    
+    <!-- Font Awesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Configuração de Cores Customizadas (Tailwind - Febrafar Identity) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0f172a',       /* Fundo Azul Noturno Profundo */
+                        card: '#1e293b',       /* Cards Azul Escuro */
+                        primary: '#0057B8',    /* Azul Febrafar */
+                        secondary: '#334155',  /* Cinza Azulado */
+                        accent: '#00AEEF',     /* Ciano Claro */
+                        text: '#F8FAFC',       /* Branco Gelo */
+                        muted: '#94A3B8',      /* Cinza Claro */
+                        danger: '#EF4444',     /* Vermelho para Despesas */
+                        success: '#10B981',    /* Verde para Superávit */
+                        info: '#3B82F6',       /* Azul para Financeiro */
+                        warning: '#F59E0B'     /* Laranja para Alertas */
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #F8FAFC;
+            font-family: 'Inter', Helvetica, Arial, sans-serif;
+        }
+        
+        /* Estilo dos Cards de KPI */
+        .kpi-card {
+            background-color: #1e293b;
+            border-left: 5px solid #0057B8; /* Azul Febrafar */
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px -5px rgba(0, 87, 184, 0.3); /* Sombra Azul */
+        }
+        
+        /* Estilo Card Despesa */
+        .kpi-card-expense {
+            background-color: #1e293b;
+            border-left: 5px solid #EF4444; 
+            transition: transform 0.2s;
+        }
+        .kpi-card-expense:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Estilo das Abas */
+        .tab-btn {
+            background-color: #1e293b; /* Base mais escura */
+            color: #94A3B8;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+            opacity: 0.7;
+        }
+        .tab-btn:hover {
+            color: #00AEEF;
+            opacity: 1;
+        }
+        .tab-btn.active {
+            background-color: #1e293b;
+            color: #00AEEF;
+            font-weight: bold;
+            border-bottom: 2px solid #00AEEF;
+            opacity: 1;
+            box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.1);
+        }
+        
+        /* Scrollbar customizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0057B8; 
+        }
+    </style>
+</head>
+<body class="p-6 min-h-screen">
+
+    <!-- Cabeçalho -->
+    <header class="flex flex-col md:flex-row justify-between items-center mb-8 border-b border-slate-700 pb-4">
+        <div class="flex items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-bold tracking-tight text-white flex items-center gap-2">
+                    FEBRAFAR
+                    <span class="text-lg font-normal text-muted border-l border-slate-600 pl-3">Painel Financeiro</span>
+                </h1>
+                <p class="text-muted mt-1 text-sm">
+                    <i class="far fa-calendar-alt mr-1 text-[#00AEEF]"></i> Período: Dezembro 2025 | Status: <span class="text-green-500 font-semibold">Fechamento Anual Realizado</span>
+                </p>
+            </div>
+        </div>
+        <div class="flex gap-3 mt-4 md:mt-0">
+             <button class="px-4 py-2 bg-[#0057B8] hover:bg-[#004494] text-white rounded text-sm font-medium transition shadow-lg shadow-blue-900/30">
+                <i class="fas fa-download mr-2"></i> Exportar Relatório
+             </button>
+        </div>
+    </header>
+
+    <!-- KPIs Top Line (Dados Reais do DOC Dez/25) -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- KPI 1 -->
+        <div class="kpi-card p-6 rounded-lg shadow-lg">
+            <h3 class="text-xs font-bold text-muted uppercase tracking-wider">Receita Op. Acumulada (2025)</h3>
+            <div class="mt-2 flex items-baseline">
+                <span class="text-3xl font-bold text-white">R$ 67,0 M</span>
+            </div>
+            <div class="mt-2 flex items-center text-sm">
+                <span class="text-green-500 flex items-center font-bold">
+                    <i class="fas fa-chart-line mr-1"></i> Consolidado
+                </span>
+                <span class="ml-2 text-muted">Crescimento Sustentável</span>
+            </div>
+        </div>
+
+        <!-- KPI 2: ACUMULADO -->
+        <div class="kpi-card p-6 rounded-lg shadow-lg">
+            <h3 class="text-xs font-bold text-muted uppercase tracking-wider">Superávit Acumulado (2025)</h3>
+            <div class="mt-2 flex items-baseline">
+                <span class="text-3xl font-bold text-white">R$ 4,3 M</span>
+            </div>
+            <div class="mt-2 flex items-center text-sm">
+                <span class="text-green-500 flex items-center font-bold">
+                    <i class="fas fa-check-circle mr-1"></i> +1527%
+                </span>
+                <span class="ml-2 text-muted">Recuperação em Dez (R$ 2,6M)</span>
+            </div>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="kpi-card p-6 rounded-lg shadow-lg">
+            <h3 class="text-xs font-bold text-muted uppercase tracking-wider">Liquidez Corrente</h3>
+            <div class="mt-2 flex items-baseline">
+                <span class="text-3xl font-bold text-white">3.02</span>
+            </div>
+            <div class="mt-2 flex items-center text-sm">
+                <span class="text-[#00AEEF] flex items-center font-bold">
+                    <i class="fas fa-shield-alt mr-1"></i> Robusta
+                </span>
+                <span class="ml-2 text-muted">Insolvência Nula</span>
+            </div>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="kpi-card p-6 rounded-lg shadow-lg">
+            <h3 class="text-xs font-bold text-muted uppercase tracking-wider">Endividamento Geral</h3>
+            <div class="mt-2 flex items-baseline">
+                <span class="text-3xl font-bold text-white">25%</span>
+            </div>
+            <div class="mt-2 flex items-center text-sm">
+                <span class="text-green-500 flex items-center font-bold">
+                    <i class="fas fa-arrow-down mr-1"></i> Conservador
+                </span>
+                <span class="ml-2 text-muted">Blindagem Financeira</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navegação de Abas -->
+    <div class="mb-6 border-b border-slate-700">
+        <nav class="flex flex-wrap gap-2" aria-label="Tabs">
+            <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active px-4 py-3 rounded-t-lg text-sm font-medium focus:outline-none">
+                <i class="fas fa-chart-line mr-2"></i> Performance Operacional
+            </button>
+            <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn px-4 py-3 rounded-t-lg text-sm font-medium focus:outline-none">
+                <i class="fas fa-wallet mr-2"></i> Gestão de Despesas
+            </button>
+            <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn px-4 py-3 rounded-t-lg text-sm font-medium focus:outline-none">
+                <i class="fas fa-crosshairs mr-2"></i> Orçamento 2026
+            </button>
+            <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn px-4 py-3 rounded-t-lg text-sm font-medium focus:outline-none">
+                <i class="fas fa-university mr-2"></i> Solidez & Balanço
+            </button>
+        </nav>
+    </div>
+
+    <!-- Conteúdo das Abas -->
+    <main>
+        <!-- ABA 1: Performance Operacional -->
+        <div id="tab1" class="tab-content grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Coluna Esquerda: Gráficos de Evolução (Separados) -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <!-- Gráfico 1: Receita Mensal -->
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-slate-600 pb-2 text-[#00AEEF]">Evolução da Receita Mensal (2025)</h3>
+                    <div id="chart-revenue" class="w-full h-64"></div>
+                </div>
+
+                <!-- Gráfico 2: Superávit Acumulado -->
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-slate-600 pb-2 text-[#10B981]">Evolução do Superávit Acumulado (YTD)</h3>
+                    <div id="chart-surplus" class="w-full h-64"></div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Gráfico de Mix e Insights -->
+            <div class="flex flex-col gap-6">
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700 flex-1">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-slate-600 pb-2 text-[#00AEEF]">Mix de Receita (Acumulado 2025)</h3>
+                    <div id="chart-mix" class="w-full h-64"></div>
+                </div>
+                
+                <div class="bg-slate-800 border-l-4 border-[#0057B8] rounded-r-lg p-5">
+                    <h4 class="text-white font-bold mb-2 flex items-center"><i class="fas fa-lightbulb text-[#00AEEF] mr-2"></i>Destaques Anuais (2025)</h4>
+                    <ul class="text-sm space-y-2 text-slate-300 list-disc list-inside">
+                        <li><strong>Crescimento de Receita:</strong> A arrecadação evoluiu de R$ 62,2M (2024) para R$ 67,0M (2025), consolidando um sólido incremento de 8%.</li>
+                        <li><strong>Consistência Operacional:</strong> O exercício foi marcado por alta estabilidade, consolidando um faturamento médio mensal de R$ 5,6M.</li>
+                        <li><strong>Trajetória Sustentável:</strong> A empresa mantém seu ritmo de expansão, aliando excelente performance de mercado a uma gestão de caixa altamente eficiente.</li>
+                    </ul>
+                </div>
+            </div>
+
+             <!-- NOVA SEÇÃO: Acumulado com Layout Horizontal -->
+             <div class="lg:col-span-3 bg-card rounded-lg p-5 shadow-lg border border-slate-700 mt-2">
+                <h3 class="text-xl font-semibold mb-6 border-b border-slate-600 pb-2 text-[#00AEEF]">
+                    Performance Acumulada 2025 (Jan-Dez)
+                </h3>
+                
+                <!-- Cards de KPIs Acumulados -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+                    <div class="bg-slate-800 p-4 rounded border-b-4 border-[#0057B8] hover:bg-slate-700 transition-colors">
+                        <p class="text-muted text-[10px] uppercase font-bold tracking-widest">Receita Acum.</p>
+                        <p class="text-lg font-bold text-white mt-1">R$ 67,0 M</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded border-b-4 border-[#EF4444] hover:bg-slate-700 transition-colors">
+                        <p class="text-muted text-[10px] uppercase font-bold tracking-widest">Despesa Op. Tot.</p>
+                        <p class="text-lg font-bold text-white mt-1">R$ 69,1 M</p>
+                    </div>
+                    <!-- NOVO CARD: Resultado Operacional -->
+                    <div class="bg-slate-800 p-4 rounded border-b-4 border-red-500 hover:bg-slate-700 transition-colors">
+                        <p class="text-muted text-[10px] uppercase font-bold tracking-widest">Res. Operacional</p>
+                        <p class="text-lg font-bold text-white mt-1">R$ -2,1 M</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded border-b-4 border-info hover:bg-slate-700 transition-colors">
+                        <p class="text-muted text-[10px] uppercase font-bold tracking-widest">Res. Financeiro</p>
+                        <p class="text-lg font-bold text-white mt-1">R$ 3,3 M</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded border-b-4 border-warning hover:bg-slate-700 transition-colors">
+                        <p class="text-muted text-[10px] uppercase font-bold tracking-widest">Res. Não Op.</p>
+                        <p class="text-lg font-bold text-white mt-1">R$ 3,1 M</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded border-b-4 border-success hover:bg-slate-700 transition-colors">
+                        <p class="text-muted text-[10px] uppercase font-bold tracking-widest">Superávit 2025</p>
+                        <p class="text-lg font-bold text-white mt-1">R$ 4,3 M</p>
+                    </div>
+                </div>
+
+                <p class="text-xs text-muted mt-2 text-right">Nota: Valores conforme DRE Realizado acumulado.</p>
+            </div>
+        </div>
+
+        <!-- ABA 4: GESTÃO DE DESPESAS -->
+        <div id="tab4" class="tab-content hidden flex flex-col gap-6">
+            
+            <!-- Cards de Métricas de Despesa -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="kpi-card-expense p-5 rounded-lg">
+                    <h3 class="text-xs font-bold text-muted uppercase tracking-wider">Despesas Totais Acumuladas (2025)</h3>
+                    <div class="mt-1 flex items-baseline">
+                        <span class="text-2xl font-bold text-white">R$ 69,1 M</span>
+                    </div>
+                    <p class="text-red-500 text-xs mt-2 font-bold flex items-center">
+                        <i class="fas fa-arrow-up mr-1"></i> +21% vs 2024
+                    </p>
+                    <p class="text-xs text-muted mt-2">O total do ano anterior foi de R$ 57,1 M.</p>
+                </div>
+                
+                <div class="kpi-card-expense p-5 rounded-lg">
+                    <h3 class="text-xs font-bold text-muted uppercase tracking-wider">Pessoal Acumulado (2025)</h3>
+                    <div class="mt-1 flex items-baseline">
+                        <span class="text-2xl font-bold text-white">R$ 30,3 M</span>
+                    </div>
+                    <p class="text-red-500 text-xs mt-2 font-bold flex items-center">
+                        <i class="fas fa-arrow-up mr-1"></i> +35% Anual
+                    </p>
+                    <p class="text-xs text-muted mt-2">Aumento acumulado em relação a 2024.</p>
+                </div>
+
+                <div class="kpi-card-expense p-5 rounded-lg">
+                    <h3 class="text-xs font-bold text-muted uppercase tracking-wider">Bens Imobilizados</h3>
+                    <div class="mt-1 flex items-baseline">
+                        <span class="text-2xl font-bold text-white">R$ 1,3 M</span>
+                    </div>
+                    <p class="text-green-500 text-xs mt-2 font-bold flex items-center">
+                        <i class="fas fa-arrow-down mr-1"></i> -25% vs 2024
+                    </p>
+                    <p class="text-xs text-muted mt-2">Devido à antecipação da depreciação do SLG em 2024.</p>
+                </div>
+            </div>
+
+            <!-- Gráficos de Despesas -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Gráfico de Tendência -->
+                <div class="lg:col-span-2 bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-slate-600 pb-2 text-[#EF4444]">
+                        <i class="fas fa-chart-area mr-2"></i>Evolução das Despesas (Jan-Dez)
+                    </h3>
+                    <div id="chart-expenses-evolution" class="w-full h-80"></div>
+                </div>
+
+                <!-- Gráfico de Composição -->
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-slate-600 pb-2 text-[#EF4444]">
+                        <i class="fas fa-chart-pie mr-2"></i>Breakdown de Despesas (Acumulado 2025)
+                    </h3>
+                    <div id="chart-expenses-breakdown" class="w-full h-64"></div>
+                    <div class="mt-4 p-3 bg-slate-800 rounded">
+                         <p class="text-xs text-slate-400"><strong>Destaque:</strong> Despesas Administrativas representam a maior fatia, seguidas por Pessoal (R$ 30M).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 2: Planejamento 2026 -->
+        <div id="tab2" class="tab-content hidden flex flex-col gap-6">
+            <!-- Título -->
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-2xl font-bold text-white border-b border-slate-600 pb-2 w-full">
+                    <i class="fas fa-crosshairs text-[#00AEEF] mr-2"></i>Realizado 2025 vs Orçamento 2026
+                </h3>
+            </div>
+
+            <!-- Cards de Metas e Insights - MOVIDO PARA CIMA -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-4">
+                <div class="bg-slate-800 rounded-lg p-6 border border-slate-700 hover:border-[#0057B8] transition-colors">
+                    <h4 class="text-muted text-xs uppercase font-bold mb-1 tracking-widest">Meta Receita 2026</h4>
+                    <h2 class="text-3xl font-bold text-white mb-2">R$ 72,0 M</h2>
+                    <p class="text-green-500 text-sm font-bold flex items-center"><i class="fas fa-caret-up mr-1"></i> +8% vs 2025</p>
+                    <p class="text-xs text-muted mt-2">Crescimento de R$ 5,3M sobre a base de 2025.</p>
+                </div>
+
+                <div class="bg-slate-800 rounded-lg p-6 border border-slate-700 hover:border-[#EF4444] transition-colors">
+                    <h4 class="text-muted text-xs uppercase font-bold mb-1 tracking-widest">Despesas Projetadas 2026</h4>
+                    <h2 class="text-3xl font-bold text-white mb-2">R$ 70,3 M</h2>
+                    <p class="text-green-500 text-sm font-bold flex items-center"><i class="fas fa-check mr-1"></i> +1% vs 2025</p>
+                    <p class="text-xs text-muted mt-2 border-t border-slate-700 pt-2">Controle rigoroso das despesas.</p>
+                </div>
+
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h3 class="text-lg font-semibold mb-3 text-[#00AEEF]">Retomada de Resultado</h3>
+                    <ul class="text-sm space-y-3 text-slate-400">
+                        <li class="flex items-start"><i class="fas fa-chart-line text-green-500 mt-1 mr-2"></i> Resultado Op: R$ 1,8M (Recuperação)</li>
+                        <li class="flex items-start"><i class="fas fa-bullseye text-[#00AEEF] mt-1 mr-2"></i> Foco: Geração de Valor</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Grid de 4 Gráficos Separados -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                
+                <!-- 1. Receita Operacional -->
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h4 class="text-sm font-semibold text-white uppercase mb-4 text-center">Receita Operacional</h4>
+                    <div id="chart-rev-proj" class="w-full h-64"></div>
+                </div>
+
+                <!-- 2. Despesas Operacionais -->
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h4 class="text-sm font-semibold text-white uppercase mb-4 text-center">Despesas Operacionais</h4>
+                    <div id="chart-exp-proj" class="w-full h-64"></div>
+                </div>
+
+                <!-- 3. Resultado Operacional (Turnaround) -->
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h4 class="text-sm font-semibold text-white uppercase mb-4 text-center">Resultado Operacional</h4>
+                    <div id="chart-res-proj" class="w-full h-64"></div>
+                </div>
+
+                <!-- 4. Superávit Líquido -->
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h4 class="text-sm font-semibold text-white uppercase mb-4 text-center">Superávit Líquido</h4>
+                    <div id="chart-sur-proj" class="w-full h-64"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 3: Solidez Financeira -->
+        <div id="tab3" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <!-- SEÇÃO: Índices de Estrutura de Capital (Cards) -->
+            <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 mb-2">
+                <!-- Card 1: Liquidez Geral -->
+                <div class="bg-card rounded-lg p-5 border border-slate-700 shadow-lg relative overflow-hidden">
+                     <div class="absolute right-0 top-0 p-3 opacity-10 text-[#0057B8]"><i class="fas fa-chart-bar fa-3x"></i></div>
+                     <h4 class="text-muted text-xs uppercase font-bold tracking-widest">Liquidez Geral</h4>
+                     <p class="text-3xl font-bold text-white mt-1">4.03</p>
+                     <div class="w-full bg-slate-700 rounded-full h-2 mt-3">
+                         <div class="bg-[#0057B8] h-2 rounded-full" style="width: 100%"></div>
+                     </div>
+                     <p class="text-xs text-muted mt-2 flex items-center"><i class="fas fa-check text-green-500 mr-1"></i> Altamente Solvente</p>
+                </div>
+                
+                <!-- Card 2: Liquidez Imediata -->
+                <div class="bg-card rounded-lg p-5 border border-slate-700 shadow-lg relative overflow-hidden">
+                     <div class="absolute right-0 top-0 p-3 opacity-10 text-[#0057B8]"><i class="fas fa-money-bill-wave fa-3x"></i></div>
+                     <h4 class="text-muted text-xs uppercase font-bold tracking-widest">Liquidez Imediata</h4>
+                     <p class="text-3xl font-bold text-white mt-1">2.79</p>
+                     <div class="w-full bg-slate-700 rounded-full h-2 mt-3">
+                         <div class="bg-[#00AEEF] h-2 rounded-full" style="width: 100%"></div>
+                     </div>
+                     <p class="text-xs text-muted mt-2">92% do ativo circulante é Caixa/Equivalentes.</p>
+                </div>
+
+                 <!-- Card 3: Capital de Giro -->
+                <div class="bg-card rounded-lg p-5 border border-slate-700 shadow-lg relative overflow-hidden">
+                     <h4 class="text-muted text-xs uppercase font-bold tracking-widest">Capital de Giro Líquido</h4>
+                     <p class="text-3xl font-bold text-white mt-1">R$ 26,0 M</p>
+                     <p class="text-xs text-slate-400 mt-2">Autonomia para honrar 100% das obrigações imediatas.</p>
+                </div>
+            </div>
+
+            <!-- Gráfico Balanço e Liquidez (Lado a Lado) -->
+            <div class="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Gráfico Balanço -->
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-slate-600 pb-2 text-[#00AEEF]">Estrutura Patrimonial 2025</h3>
+                    <div id="chart-balance" class="w-full h-80"></div>
+                    <div class="mt-2 text-xs text-slate-400">
+                        <p><strong>Estratégia "Smart Money":</strong> Financiamento via adiantamento de parceiros sem juros. (+15% Ativo Total).</p>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Liquidez -->
+                <div class="bg-card rounded-lg p-5 shadow-lg border border-slate-700">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-slate-600 pb-2 text-[#00AEEF]">Índices de Liquidez (Solvência)</h3>
+                    <div id="chart-liquidity" class="w-full h-80"></div>
+                    <p class="text-xs text-center text-muted mt-2">Insolvência Virtualmente Nula. Liquidez Geral de 4.03.</p>
+                </div>
+            </div>
+
+            <!-- Diagnóstico -->
+            <div class="lg:col-span-2 bg-slate-800 rounded-lg p-6 border-l-4 border-green-600 flex flex-col justify-center mt-4">
+                <h3 class="text-lg font-bold mb-4 text-white">🛡️ Diagnóstico de Fechamento</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-bold text-[#00AEEF] mb-1">Potencial Estratégico</h4>
+                        <p class="text-sm text-slate-400">A "subalavancagem" (apenas 25% de dívida) é uma vantagem competitiva, permitindo acesso rápido a crédito para M&A ou expansão se necessário.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-[#00AEEF] mb-1">Trade-off Estratégico</h4>
+                        <p class="text-sm text-slate-400">A conversão de liquidez excedente em Ativo Imobilizado (+68%) prepara a infraestrutura para o crescimento de receita em 2026.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-12 text-center text-slate-600 text-sm pb-6">
+        <p>Febrafar Dashboard © 2026 | Identidade: Dark & Blue Institutional</p>
+    </footer>
+
+    <!-- Lógica JavaScript para Gráficos e Abas -->
+    <script>
+        // --- 1. CONFIGURAÇÃO DAS ABAS ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.remove('hidden');
+            const btnId = 'btn-' + tabId;
+            const btn = document.getElementById(btnId);
+            btn.classList.add('active');
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        // --- 2. CONFIGURAÇÃO GERAL PLOTLY (Dark Theme com Azul Febrafar) ---
+        const layoutCommon = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { color: '#e2e8f0', family: 'Inter, sans-serif' },
+            margin: { t: 30, b: 40, l: 40, r: 20 },
+            showlegend: true,
+            legend: { orientation: 'h', y: -0.2, font: { color: '#94A3B8' } }
+        };
+        
+        // Cores Febrafar Palette
+        const colorPrimary = '#0057B8'; // Azul Febrafar
+        const colorAccent = '#00AEEF'; // Ciano
+        const colorGrey = '#64748B'; // Slate
+        const colorText = '#F8FAFC';
+        const colorDanger = '#EF4444'; 
+        const colorSuccess = '#10B981'; 
+        const colorWarning = '#F59E0B'; 
+        const colorInfo = '#3B82F6'; // Azul Financeiro
+
+        // --- 3. GRÁFICOS ABA 1 ---
+        
+        // Dados Históricos (Comuns aos dois gráficos) - Valores aproximados tabela 1
+        const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        const receita = [4.80, 5.27, 5.07, 4.89, 5.75, 5.48, 4.94, 5.94, 5.04, 5.91, 6.01, 7.92];
+        
+        // Resultado Mensal (Ajustado para coincidir com acumulado de 4.3M)
+        const resultadoMensal = [-0.10, 0.46, 0.51, -1.56, 0.57, -1.34, 0.24, 1.40, -0.02, 1.31, 0.16, 2.62];
+
+        // Cálculo do Resultado Acumulado
+        let acumulado = 0;
+        const resultadoAcumulado = resultadoMensal.map(val => {
+            acumulado += val;
+            return acumulado;
+        });
+
+        // --- GRÁFICO 1: RECEITA MENSAL ---
+        const traceReceita = {
+            x: meses, y: receita, name: 'Receita Mensal', type: 'bar',
+            marker: { color: colorPrimary }, opacity: 0.9,
+            text: receita.map(v => 'R$ ' + v.toFixed(1)),
+            textposition: 'outside', // Modificado para exibir acima da barra
+            cliponaxis: false, // Evita corte do texto
+            textfont: { color: '#F8FAFC' }
+        };
+
+        Plotly.newPlot('chart-revenue', [traceReceita], {
+            ...layoutCommon,
+            yaxis: { title: 'Milhões R$', gridcolor: '#334155', range: [0, 9.5] }, // Scale ajustado
+            xaxis: { gridcolor: '#334155' },
+            margin: { t: 40, b: 40, l: 40, r: 20 }
+        }, {responsive: true, displayModeBar: false});
+
+        // --- GRÁFICO 2: SUPERÁVIT ACUMULADO ---
+        // Ajuste dinâmico de posição para evitar que o último mês fique cortado
+        const textposSurplus = resultadoAcumulado.map((v, i) => {
+            if (i === resultadoAcumulado.length - 1) return 'bottom right'; // Dezembro movido para baixo
+            return 'top center';
+        });
+
+        const traceResultado = {
+            x: meses, 
+            y: resultadoAcumulado, 
+            name: 'Superávit Acumulado (YTD)', 
+            type: 'scatter', 
+            mode: 'lines+markers+text',
+            text: resultadoAcumulado.map(v => 'R$ ' + v.toFixed(1)), 
+            textposition: textposSurplus,
+            cliponaxis: false, // Permite que o texto ultrapasse a área do gráfico
+            line: { color: '#10B981', width: 3 }, // Verde para indicar Acumulado Positivo
+            marker: { size: 8, color: '#FFFFFF', line: { width: 2, color: '#10B981' } }
+        };
+
+        Plotly.newPlot('chart-surplus', [traceResultado], {
+            ...layoutCommon,
+            yaxis: { 
+                title: 'Acumulado (Milhões R$)', 
+                gridcolor: '#334155',
+                range: [-2, 6] // Escala vertical expandida para dar mais "respiro" no topo
+            },
+            xaxis: { gridcolor: '#334155' },
+            margin: { t: 40, r: 40, l: 40 } // Margens laterais e superior adicionadas
+        }, {responsive: true, displayModeBar: false});
+
+
+        // Gráfico de Rosca (Mix Receita ACUMULADO 2025)
+        // Total YTD: R$ 67,0 Milhões (Ajuste Tabela 1)
+        const mixLabels = ['Associados Honorários', 'Contribuição Associativa', 'Redes Associadas', 'Receita PEC', 'Eventos e Promoções'];
+        const mixValues = [37195, 17033, 6221, 4003, 2572]; // Dados exatos da tabela
+        
+        Plotly.newPlot('chart-mix', [{
+            labels: mixLabels, values: mixValues, type: 'pie', hole: 0.6,
+            marker: { colors: [colorPrimary, '#0075F2', colorAccent, '#38BDF8', '#7DD3FC'] }, // Degradê Azul
+            textinfo: 'percent', 
+            textposition: 'auto',
+            textfont: { color: colorText },
+            hovertemplate: '<b>%{label}</b><br>R$ %{value:,.0f}k<br>(%{percent})'
+        }], {
+            ...layoutCommon, 
+            margin: { t: 20, b: 20, l: 20, r: 20 },
+            showlegend: true,
+            legend: { orientation: 'v', x: 1.1, y: 0.5 }
+        }, {responsive: true, displayModeBar: false});
+
+
+        // --- 4. GRÁFICOS ABA 4 (DESPESAS) ---
+        
+        // Gráfico de Evolução de Despesas (Área) - Dados Tabela 1
+        const despesas = [5.47, 5.37, 5.06, 7.00, 5.75, 7.36, 5.30, 5.10, 5.64, 5.25, 6.41, 5.41];
+        
+        // Ajuste dos labels para não cortar (Jan para direita, Dez para esquerda)
+        const textposExp = despesas.map((v, i) => {
+            if (i === 0) return 'top right';
+            if (i === despesas.length - 1) return 'top left';
+            return 'top center';
+        });
+
+        const traceDespesas = {
+            x: meses, y: despesas, name: 'Despesas Operacionais', 
+            type: 'scatter', fill: 'tozeroy', 
+            line: { color: colorDanger, width: 3 },
+            marker: { size: 6, color: '#FFFFFF' },
+            // ADICIONADO: Valores nas linhas do gráfico
+            text: despesas.map(v => 'R$ ' + v.toFixed(1) + 'M'),
+            textposition: textposExp, // Usando mapeamento ajustado
+            cliponaxis: false, // Permite que o texto saia da área de plotagem se precisar
+            mode: 'lines+markers+text' 
+        };
+
+        Plotly.newPlot('chart-expenses-evolution', [traceDespesas], {
+            ...layoutCommon,
+            yaxis: { title: 'Milhões de R$', gridcolor: '#334155', range: [0, 8] }, // Range fixo ajuda a não cortar
+            xaxis: { gridcolor: '#334155' },
+            margin: { t: 40, r: 30, l: 40 } // Margens maiores
+        }, {responsive: true, displayModeBar: false});
+
+        // Gráfico Donut Breakdown Despesas (ACUMULADO 2025)
+        // Dados exatos atualizados conforme relatório
+        const expLabels = ['Despesas Gerais e Administrativas', 'Despesas com Pessoal', 'Bens Imobilizados', 'Despesas Tributárias'];
+        const expValues = [37316421.84, 30322715.49, 1349060.05, 136618.62]; 
+
+        Plotly.newPlot('chart-expenses-breakdown', [{
+            labels: expLabels, values: expValues, type: 'pie', hole: 0.5,
+            marker: { colors: [colorDanger, '#F97316', colorAccent, '#F59E0B'] }, 
+            textinfo: 'percent', textposition: 'inside',
+            textfont: { color: colorText },
+            hovertemplate: '<b>%{label}</b><br>R$ %{value:,.2f}<br>(%{percent})'
+        }], {
+            ...layoutCommon, margin: { t: 10, b: 10, l: 10, r: 10 }, showlegend: true
+        }, {responsive: true, displayModeBar: false});
+
+
+        // --- 5. GRÁFICOS ABA 2 (PLANEJAMENTO 2026 - SEPARADO) ---
+
+        // Função auxiliar refinada para gráficos de barras verticais separados
+        // Aplica estilo "Clean Corporate": Barras finas, cores sóbrias, texto fora da barra e LEGENDA
+        function plotComparisonChart(divId, title, y2025, y2026, color2025, color2026) {
+            
+            // Calculo da variacao
+            let diff = 0;
+            let percent = 0;
+            let textDiff = '';
+            
+            if (y2025 !== 0) {
+                diff = y2026 - y2025;
+                percent = (diff / Math.abs(y2025)) * 100;
+                const sign = percent > 0 ? '+' : '';
+                
+                // Tratamento para inversão de sinal (ex: prejuizo -> lucro)
+                if (y2025 < 0 && y2026 > 0) textDiff = `(Reversão)`;
+                else if (y2025 > 0 && y2026 < 0) textDiff = `(Inversão)`;
+                else textDiff = `(${sign}${percent.toFixed(0)}%)`;
+            }
+
+            // Separação em dois Traces para gerar legenda automática
+            const trace1 = {
+                x: ['2025'], // Categoria Eixo X
+                y: [y2025],
+                name: 'Realizado 2025', // Nome na Legenda
+                type: 'bar',
+                marker: { color: color2025, line: { width: 0 }, opacity: 1 },
+                text: ['R$ ' + y2025.toFixed(1) + 'M'],
+                textposition: 'outside',
+                textfont: { color: '#94A3B8', size: 11, family: 'Inter, sans-serif' },
+                width: 0.3, // Barra Fina
+                cliponaxis: false // Evita corte
+            };
+
+            const trace2 = {
+                x: ['2026'], // Categoria Eixo X
+                y: [y2026],
+                name: 'Orçamento 2026', // Nome na Legenda
+                type: 'bar',
+                marker: { color: color2026, line: { width: 0 }, opacity: 1 },
+                text: ['R$ ' + y2026.toFixed(1) + 'M' + (textDiff ? '<br>' + textDiff : '')],
+                textposition: 'outside',
+                textfont: { color: '#94A3B8', size: 11, family: 'Inter, sans-serif' },
+                width: 0.3, // Barra Fina
+                cliponaxis: false // Evita corte
+            };
+
+            // Cálculo do range do eixo Y para garantir que o texto 'outside' caiba
+            const maxY = Math.max(Math.abs(y2025), Math.abs(y2026)) * 1.45; // Folga maior no topo
+            const minY = Math.min(y2025, y2026) < 0 ? Math.min(y2025, y2026) * 1.3 : 0;
+
+            Plotly.newPlot(divId, [trace1, trace2], {
+                ...layoutCommon,
+                title: { text: '', font: { size: 1 } },
+                yaxis: { 
+                    showgrid: true, gridwidth: 1, gridcolor: '#334155', zeroline: false, showticklabels: false,
+                    range: [minY, maxY] // Range dinâmico para evitar corte de texto
+                },
+                xaxis: { 
+                    showgrid: false, 
+                    zeroline: false, 
+                    showticklabels: true, 
+                    tickfont: {size: 11, color: '#94A3B8', family: 'Inter, sans-serif'}, // Corrigido para bater com o rótulo de dados
+                    type: 'category' // Garante ordem 2025 -> 2026
+                },
+                margin: { t: 50, b: 30, l: 30, r: 30 }, // Margem maior para evitar cortes
+                showlegend: true, // Legenda Ativada
+                legend: { 
+                    orientation: 'h', 
+                    y: -0.15, 
+                    x: 0.5, 
+                    xanchor: 'center',
+                    font: { color: '#94A3B8', size: 11, family: 'Inter, sans-serif' } // Fonte igual ao rótulo
+                }, // Legenda centralizada abaixo
+                barmode: 'group',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            }, {responsive: true, displayModeBar: false});
+        }
+
+        // Dados 2025 vs 2026 (Atualizados conforme solicitado pelo usuário)
+        // Rec: 67.0 -> 72.0
+        // Desp: 69.1 -> 70.3
+        // Res Op: -2.1 -> 1.8
+        // Superavit: 4.3 -> 7.0
+        
+        // Cores Solicitadas: 
+        // 2025 = Azul Escuro (#0057B8 - Primary)
+        // 2026 = Azul Mais Claro (#00AEEF - Accent)
+        
+        const darkBlue = '#0057B8';
+        const lightBlue = '#00AEEF';
+
+        plotComparisonChart('chart-rev-proj', 'Receita Operacional', 67.0, 72.0, darkBlue, lightBlue);
+        plotComparisonChart('chart-exp-proj', 'Despesas Operacionais', 69.1, 70.3, darkBlue, lightBlue);
+        plotComparisonChart('chart-res-proj', 'Resultado Operacional', -2.1, 1.8, darkBlue, lightBlue);
+        plotComparisonChart('chart-sur-proj', 'Superávit Líquido', 4.3, 7.0, darkBlue, lightBlue);
+
+
+        // --- 6. GRÁFICOS ABA 3 (SOLIDEZ) ---
+
+        // Balanço Patrimonial - Tabela 3
+        const balLabels = ['Ativo Total', 'Ativo Circulante', 'Passivo Circulante', 'Patrimônio Líq.'];
+        const bal2025 = [51.82, 38.88, 12.86, 38.96]; // Dados exatos Dez 2025
+
+        Plotly.newPlot('chart-balance', [
+            { 
+                x: balLabels, y: bal2025, name: '2025', type: 'bar', marker: { color: colorPrimary },
+                text: bal2025.map(v => 'R$ ' + v + 'M'),
+                textposition: 'outside', // Modificado para ficar acima da barra
+                cliponaxis: false,
+                textfont: { color: '#94A3B8', size: 11, family: 'Inter, sans-serif' }, // Fonte padronizada
+                width: 0.4 // Barras mais finas (Solidez)
+            }
+        ], {
+            ...layoutCommon, 
+            yaxis: { gridcolor: '#334155', title: 'Milhões R$', range: [0, 65] }, // Range expandido
+            xaxis: { tickfont: {size: 11, color: '#94A3B8', family: 'Inter, sans-serif'} }, // Fonte do eixo X padronizada
+            margin: { t: 40, b: 40, l: 40, r: 20 }
+        }, {responsive: true, displayModeBar: false});
+
+        // Índices de Liquidez (Tabela 4)
+        const liqLabels = ['Liq. Imediata', 'Liq. Corrente', 'Liq. Geral'];
+        const liq2025 = [2.79, 3.02, 4.03];
+
+        Plotly.newPlot('chart-liquidity', [
+            { 
+                x: liqLabels, y: liq2025, name: 'Dez 2025', type: 'bar', marker: { color: colorAccent },
+                text: liq2025.map(v => v.toFixed(2)),
+                textposition: 'outside', // Modificado para ficar acima da barra
+                cliponaxis: false,
+                textfont: { color: '#94A3B8', size: 11, family: 'Inter, sans-serif' }, // Fonte padronizada
+                width: 0.4 // Barras mais finas (Solidez)
+            }
+        ], {
+            ...layoutCommon, barmode: 'group',
+            yaxis: { gridcolor: '#334155', title: 'Índice', range: [0, 5] }, // Range expandido
+            xaxis: { tickfont: {size: 11, color: '#94A3B8', family: 'Inter, sans-serif'} }, // Fonte do eixo X padronizada
+            margin: { t: 40, b: 40, l: 40, r: 20 }
+        }, {responsive: true, displayModeBar: false});
+
+    </script>
+</body>
+</html>
